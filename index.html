@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Horizonte — A vida das estrelas</title>
+  <meta name="description" content="Um ensaio visual sobre a vida e a morte das estrelas, as galáxias e os buracos negros.">
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=9">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <div class="preloader" aria-hidden="true">
+    <span class="preloader-word">Horizonte</span>
+    <span class="preloader-bar"><span></span></span>
+  </div>
+
+  <header class="site-header">
+    <a class="wordmark" href="#origem">Horizonte</a>
+    <nav class="site-nav" aria-label="Seções">
+      <a href="#origem">Origem</a>
+      <a href="#galaxias">Galáxias</a>
+      <a href="#colisoes">Colisões</a>
+      <a href="#buracos-negros">Buracos negros</a>
+      <a href="#escala">Escala</a>
+    </nav>
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+  </header>
+  <div class="menu-overlay" id="menu">
+    <nav aria-label="Menu">
+      <a href="#origem"><span>01</span>Origem</a>
+      <a href="#galaxias"><span>02</span>Galáxias</a>
+      <a href="#colisoes"><span>03</span>Colisões</a>
+      <a href="#buracos-negros"><span>04</span>Buracos negros</a>
+      <a href="#escala"><span>05</span>Escala</a>
+    </nav>
+  </div>
+
+  <main>
+    <!-- 01 · Origem: a vida de uma estrela, controlada pela rolagem -->
+    <section id="origem" class="seq seq-genesis" data-track>
+      <div class="sticky">
+        <div class="view view-full" data-view="genesis"></div>
+        <div class="seq-shade"></div>
+
+        <div class="cap cap-hero" data-a="-1" data-b="0.075">
+          <p class="eyebrow">Ensaio visual sobre a vida das estrelas</p>
+          <h1>Toda luz<br>tem uma <em>origem</em>.</h1>
+        </div>
+
+        <div class="cap" data-a="0.1" data-b="0.25">
+          <span class="cap-num">I</span>
+          <h2>Nuvem</h2>
+          <p>Uma nuvem de gás e poeira, a poucos graus acima do zero absoluto, começa lentamente a ceder ao próprio peso.</p>
+        </div>
+        <div class="cap" data-a="0.29" data-b="0.42">
+          <span class="cap-num">II</span>
+          <h2>Ignição</h2>
+          <p>Quando o núcleo chega a cerca de dez milhões de graus, o hidrogênio começa a se fundir em hélio. A pressão da luz sopra a nuvem para longe. Nasce uma estrela.</p>
+        </div>
+        <div class="cap" data-a="0.45" data-b="0.565">
+          <span class="cap-num">III</span>
+          <h2>Supergigante</h2>
+          <p>Milhões de anos depois, com o combustível do núcleo no fim, ela incha até um tamanho capaz de engolir a órbita de Júpiter — e esfria até o vermelho.</p>
+        </div>
+        <div class="cap" data-a="0.6" data-b="0.69">
+          <span class="cap-num">IV</span>
+          <h2>Supernova</h2>
+          <p>Em menos de um segundo, o núcleo colapsa. A explosão brilha mais que uma galáxia inteira e espalha no espaço o oxigênio, o cálcio e o ferro que um dia formarão planetas.</p>
+        </div>
+        <div class="cap" data-a="0.72" data-b="0.83">
+          <span class="cap-num">V</span>
+          <h2>Buraco negro</h2>
+          <p>O que resta do núcleo é tão denso que nem a luz escapa. Ao redor dele, o espaço se curva — e a imagem das estrelas ao fundo se deforma num anel.</p>
+        </div>
+        <div class="cap" data-a="0.9" data-b="1.1">
+          <span class="cap-num">VI</span>
+          <h2>Galáxia</h2>
+          <p>De longe, tudo isso é um ponto entre centenas de bilhões. Uma galáxia é a soma de incontáveis histórias como esta.</p>
+        </div>
+
+        <div class="scroll-cue"><span>Role para começar</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- Manifesto -->
+    <section class="statement">
+      <p class="eyebrow reveal">Sobre este ensaio</p>
+      <p class="statement-text reveal" data-split>O cálcio dos seus ossos e o ferro do seu sangue foram forjados no interior de estrelas que já se apagaram. Olhar para o céu é, de certo modo, olhar para trás — <em>para a nossa própria origem</em>.</p>
+    </section>
+
+    <!-- 02 · Galáxias -->
+    <section id="galaxias" class="split" data-track>
+      <div class="split-media">
+        <div class="sticky">
+          <figure class="frame">
+            <div class="view" data-view="galaxy"></div>
+            <figcaption>Galáxia espiral simulada com 170 mil estrelas — de frente e de perfil.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="split-text">
+        <article class="block">
+          <p class="eyebrow reveal">02 — Galáxias</p>
+          <h2 class="reveal" data-split>Cidades de estrelas, girando em <em>silêncio</em></h2>
+          <p class="reveal">Uma galáxia como a nossa reúne de cem a quatrocentos bilhões de estrelas, presas pela própria gravidade e por um halo de matéria escura que ainda não sabemos explicar.</p>
+        </article>
+        <article class="block">
+          <h3 class="reveal">Braços que não são braços</h3>
+          <p class="reveal">Os braços espirais são ondas de densidade: regiões onde o gás se comprime e acende estrelas jovens e azuladas. As estrelas atravessam os braços, como carros num trecho lento de estrada.</p>
+        </article>
+        <article class="block">
+          <h3 class="reveal">A espessura de uma moeda</h3>
+          <p class="reveal">Vista pela borda, a galáxia revela um disco finíssimo, cortado por faixas escuras de poeira. O Sol leva cerca de 230 milhões de anos para completar uma única volta.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Morfologia -->
+    <section id="formas" class="morph">
+      <header class="section-head">
+        <p class="eyebrow reveal">Morfologia</p>
+        <h2 class="reveal" data-split>Três formas de <em>existir</em></h2>
+      </header>
+      <div class="morph-grid">
+        <figure class="morph-item reveal">
+          <div class="view view-square" data-view="spiral"></div>
+          <figcaption><h3>Espiral</h3><p>Discos jovens, ricos em gás, onde ainda nascem estrelas.</p></figcaption>
+        </figure>
+        <figure class="morph-item reveal">
+          <div class="view view-square" data-view="elliptical"></div>
+          <figcaption><h3>Elíptica</h3><p>Esferas de estrelas antigas e douradas, muitas vezes nascidas de fusões.</p></figcaption>
+        </figure>
+        <figure class="morph-item reveal">
+          <div class="view view-square" data-view="irregular"></div>
+          <figcaption><h3>Irregular</h3><p>Sem forma definida, moldadas por encontros com vizinhas maiores.</p></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 03 · Colisões -->
+    <section id="colisoes" class="seq seq-collision" data-track>
+      <div class="sticky">
+        <div class="view view-full" data-view="collision"></div>
+        <div class="seq-shade"></div>
+        <div class="cap cap-intro" data-a="-1" data-b="0.3">
+          <p class="eyebrow">03 — Colisões</p>
+          <h2>Galáxias não se chocam. Elas se <em>atravessam</em>.</h2>
+        </div>
+        <div class="cap" data-a="0.34" data-b="0.62">
+          <p>As estrelas estão tão distantes umas das outras que quase nenhuma chega a se tocar. Quem age é a gravidade: ela deforma os discos e arranca longas caudas de estrelas.</p>
+        </div>
+        <div class="cap" data-a="0.66" data-b="1.1">
+          <p>Ao longo de mais de um bilhão de anos, as duas se fundem numa só. A Via Láctea e Andrômeda, que se aproximam a 110 km/s, podem viver esse mesmo encontro.</p>
+          <p class="note">Simulação gravitacional de 26 mil estrelas, calculada no seu navegador.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · Buracos negros -->
+    <section id="buracos-negros" class="seq seq-bh" data-track>
+      <div class="sticky">
+        <div class="view view-full" data-view="blackhole"></div>
+        <div class="seq-shade"></div>
+        <div class="cap cap-intro" data-a="-1" data-b="0.26">
+          <p class="eyebrow">04 — Buracos negros</p>
+          <h2>Onde o espaço <em>se dobra</em></h2>
+          <p>No centro de quase toda grande galáxia existe um buraco negro com milhões ou bilhões de vezes a massa do Sol.</p>
+        </div>
+        <div class="cap" data-a="0.3" data-b="0.56">
+          <h3>O disco</h3>
+          <p>O gás que espirala em sua direção aquece a milhões de graus. O lado que se aproxima de nós parece mais brilhante: é o efeito da relatividade sobre a luz.</p>
+        </div>
+        <div class="cap" data-a="0.6" data-b="0.82">
+          <h3>A lente</h3>
+          <p>A luz que vem de trás é curvada pela gravidade. Por isso vemos o disco passar por cima e por baixo da sombra — é a sua face oculta, dobrada em nossa direção.</p>
+        </div>
+        <div class="cap" data-a="0.86" data-b="1.1">
+          <h3>O horizonte</h3>
+          <p>Visto de fora, o tempo de quem se aproxima do horizonte de eventos parece desacelerar até quase parar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · Escala: uma viagem para fora, do Sol ao limite do observável -->
+    <section id="escala" class="seq seq-scale" data-track>
+      <div class="sticky">
+        <div class="view view-full" data-view="scale"></div>
+        <div class="seq-shade"></div>
+        <div class="cap cap-center" data-a="-1" data-b="0.13">
+          <p class="eyebrow">05 — Escala</p>
+          <h2 class="scale-title">Quanto mais longe olhamos, mais para o <em>passado</em> vemos.</h2>
+        </div>
+        <div class="cap cap-center cap-fact" data-a="0.17" data-b="0.31">
+          <p class="eyebrow">O Sol</p>
+          <p class="fact-num"><span data-count="8">8</span><small>min</small> <span data-count="20">20</span><small>s</small></p>
+          <p class="fact-text">A luz que toca o seu rosto agora deixou o Sol há pouco mais de oito minutos.</p>
+        </div>
+        <div class="cap cap-center cap-fact" data-a="0.35" data-b="0.49">
+          <p class="eyebrow">Proxima Centauri</p>
+          <p class="fact-num"><span data-count="4.24" data-dec="2">4,24</span><small>anos-luz</small></p>
+          <p class="fact-text">A estrela mais próxima. A luz que vemos dela partiu há mais de quatro anos.</p>
+        </div>
+        <div class="cap cap-center cap-fact" data-a="0.53" data-b="0.67">
+          <p class="eyebrow">Andrômeda</p>
+          <p class="fact-num"><span data-count="2.5" data-dec="1">2,5</span><small>milhões de anos-luz</small></p>
+          <p class="fact-text">O objeto mais distante visível a olho nu. Nós a vemos como era antes de existirmos como espécie.</p>
+        </div>
+        <div class="cap cap-center cap-fact" data-a="0.71" data-b="0.84">
+          <p class="eyebrow">A idade do universo</p>
+          <p class="fact-num"><span data-count="13.8" data-dec="1">13,8</span><small>bilhões de anos</small></p>
+          <p class="fact-text">Nenhuma luz pode ter viajado por mais tempo do que isso.</p>
+        </div>
+        <div class="cap cap-center cap-fact" data-a="0.88" data-b="1.1">
+          <p class="eyebrow">O universo observável</p>
+          <p class="fact-num"><span data-count="93">93</span><small>bilhões de anos-luz</small></p>
+          <p class="fact-text">De diâmetro — bem mais do que 13,8 bilhões, porque o próprio espaço se expandiu enquanto a luz viajava.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Encerramento -->
+    <section id="fim" class="seq seq-end" data-track>
+      <div class="sticky">
+        <div class="view view-full" data-view="sky"></div>
+        <div class="seq-shade"></div>
+        <div class="cap cap-end" data-a="0.52" data-b="9">
+          <p class="eyebrow">Epílogo</p>
+          <p class="closing-text">Somos feitos da matéria que as estrelas forjaram. Talvez seja por isso que não conseguimos <em>parar de olhar para cima</em>.</p>
+          <a class="link-line" href="#origem">Voltar ao início</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span class="wordmark">Horizonte</span>
+    <span>Ensaio visual · 2026</span>
+    <span>Renderizado em tempo real com WebGL · versão 9</span>
+  </footer>
+
+  <noscript><p class="noscript">Este ensaio precisa de JavaScript e WebGL 2.</p></noscript>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+    window.THREE = THREE;
+    const H = (window.H = window.H || {});
+    H.UnrealBloomPass = UnrealBloomPass;
+    H.FullScreenQuad = FullScreenQuad;
+    // versão dos arquivos: aumente este número a cada atualização publicada
+    const V = '9';
+    const files = ['util', 'galaxy', 'post', 'ch-genesis', 'views', 'ch-collision', 'ch-blackhole', 'main'];
+    for (const f of files) {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = `js/${f}.js?v=${V}`; s.onload = res; s.onerror = () => rej(new Error(f));
+        document.head.appendChild(s);
+      });
+    }
+  </script>
+</body>
+</html>
