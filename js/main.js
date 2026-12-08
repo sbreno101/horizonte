@@ -82,11 +82,15 @@
   };
 
   /* ---------- aquecimento ---------- */
+  // prepara uma cena por vez numa área de 16×16 px: o suficiente para compilar os shaders
+  // e enviar os dados à GPU. Desenhar as 9 cenas em tela cheia aqui congelava PCs fracos
+  // antes mesmo de o site aparecer.
+  const tiny = { left: 0, top: Hh - 16, width: 16, height: 16, bottom: Hh };
   post.begin();
   for (let i = 0; i < views.length; i++) {
     const o = views[i];
     o.p = 0.5;
-    drawView(o, { left: 0, top: 0, width: W, height: Hh, bottom: Hh }, 0, 0.016);
+    drawView(o, tiny, 0, 0.016);
     await setP(0.75 + (i / views.length) * 0.25);
   }
   views.forEach((o) => { o.p = progressOf(o.sec); });
