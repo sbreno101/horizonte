@@ -22,21 +22,12 @@
 
   const coarse = matchMedia('(pointer: coarse)').matches;
   const mobile = coarse || Math.min(innerWidth, innerHeight) < 620;
-  const Q = (H.Q = {
-    mobile,
-    maxDpr: mobile ? 1.5 : 1.5,
-    scale: mobile ? 0.7 : 0.9,
-    minScale: 0.45, maxScale: mobile ? 0.85 : 1.0,
-    stars: mobile ? 3000 : 6000,
-    galaxy: mobile ? 60000 : 170000,
-    morph: mobile ? 12000 : 28000,
-    collision: mobile ? 6500 : 13000,
-    genSteps: mobile ? 40 : 64,
-    bhSteps: mobile ? 130 : 200,
-  });
+  H.U.uNoise.value = H.makeNoiseTexture(64);
+  // nível de qualidade medido na placa de vídeo (ver quality.js)
+  const Q = (H.Q = H.quality(renderer, mobile, H.U.uNoise.value));
+  root.dataset.quality = Q.tier;
 
   await setP(0.08);
-  H.U.uNoise.value = H.makeNoiseTexture(64);
   const post = new H.Post(renderer);
 
   /* ---------- vistas ---------- */
@@ -66,7 +57,9 @@
     dpr = Math.min(devicePixelRatio || 1, Q.maxDpr);
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, Hh, false);
-    post.setSize(W, Hh, dpr, scale);
+    // teto de pixels por nível: protege telas muito grandes (4K) sem mudar telas comuns
+    const cap = Math.sqrt(Q.maxPixels / (W * Hh * dpr * dpr));
+    post.setSize(W, Hh, dpr, Math.min(scale, cap));
     views.forEach((o) => { o.w = 0; });
   };
   applySize();

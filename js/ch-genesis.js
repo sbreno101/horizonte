@@ -190,7 +190,7 @@
       this.quad = H.fsMesh(new T.ShaderMaterial({ uniforms: this.u, vertexShader: H.GLSL.fsVert, fragmentShader: frag(Q.genSteps), depthTest: false, depthWrite: false }));
       this.quad.renderOrder = -5;
       // galáxia revelada no fim
-      this.gal = H.makeGalaxy({ count: Q.mobile ? 60000 : 150000, radius: 60, seed: 101, spin: 0.3, lum: 0.75, coreInt: 0.6, dust: 0.04, dustK: 0.45 });
+      this.gal = H.makeGalaxy({ count: Q.genGalaxy, radius: 60, seed: 101, spin: 0.3, lum: 0.75, coreInt: 0.6, dust: 0.04, dustK: 0.45 });
       this.gal.group.visible = false;
       this.scene.add(this.quad, this.gal.group);
       this.aspect = 1;

@@ -5,6 +5,14 @@
 
   const frag = (steps) => /* glsl */ `
     #define MAX_STEPS ${steps}
+    // brilho do anel de fótons. Com menos passos (níveis reduzidos), alguns raios passam abaixo do
+    // raio 1,5 e ainda escapam; sem o limite, a exponencial explode e gera pontos brilhantes no anel.
+    // No nível alto (200 passos) a fórmula original é mantida.
+    #if MAX_STEPS < 200
+      #define RING(minR) exp(-max(minR - 1.5, 0.0) * 16.0)
+    #else
+      #define RING(minR) exp(-(minR - 1.5) * 16.0)
+    #endif
     varying vec2 vUv;
     uniform vec3 uCam; uniform mat3 uBasis;
     uniform float uTan, uAspect, uTime, uJet, uFall, uPixAng, uDisk, uBeam, uCamR;
@@ -109,7 +117,7 @@
       }
       if (!captured){
         col += Tr * sky(normalize(vel));
-        col += Tr * vec3(1.0, 0.82, 0.62) * exp(-(minR - 1.5) * 16.0) * 0.45 * uDisk;
+        col += Tr * vec3(1.0, 0.82, 0.62) * RING(minR) * 0.45 * uDisk;
       }
       col *= 1.0 - uFall;
       gl_FragColor = vec4(col, 1.0);
