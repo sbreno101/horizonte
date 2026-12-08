@@ -9,11 +9,11 @@
 Uma experiência web cinematográfica, guiada pela rolagem, onde cada imagem é calculada em tempo real no navegador:
 nada aqui é vídeo, foto ou imagem pré-renderizada.
 
-![WebGL 2](https://img.shields.io/badge/WebGL-2.0-990000?style=flat-square&logo=webgl&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-r160-000000?style=flat-square&logo=three.js&logoColor=white)
-![GLSL](https://img.shields.io/badge/Shaders-GLSL-5586A4?style=flat-square)
-![Sem build](https://img.shields.io/badge/build-nenhum-2ea44f?style=flat-square)
-![Responsivo](https://img.shields.io/badge/responsivo-desktop%20%7C%20mobile-d9c4a6?style=flat-square)
+![WebGL 2](docs/badges/webgl.svg)
+![Three.js](docs/badges/threejs.svg)
+![GLSL](docs/badges/glsl.svg)
+![Sem build](docs/badges/build.svg)
+![Responsivo](docs/badges/responsivo.svg)
 
 </div>
 
