@@ -87,6 +87,7 @@ main, .site-footer { position: relative; z-index: 1; }
 .view-square { aspect-ratio: 1 / 1; height: auto; }
 
 .no-webgl .view { background: radial-gradient(circle at 60% 50%, #1a1410, #000 60%); }
+.no-webgl #gl { display: none; }
 
 /* ---------- sequências fixas (rolagem controlada) ---------- */
 .seq { position: relative; }

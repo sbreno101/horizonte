@@ -66,6 +66,20 @@
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(applySize, 120); });
 
+  // perda do contexto WebGL (placa de vídeo reiniciada, driver atualizado, notebook trocando de GPU):
+  // o three.js pausa o desenho e recria tudo quando o navegador restaura o contexto. Se ele não
+  // voltar em alguns segundos, a página mostra a versão sem 3D em vez de ficar preta e parada.
+  let lostTimer = 0;
+  canvas.addEventListener('webglcontextlost', () => {
+    clearTimeout(lostTimer);
+    lostTimer = setTimeout(() => root.classList.add('no-webgl'), 4000);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    clearTimeout(lostTimer);
+    root.classList.remove('no-webgl');
+    applySize();
+  });
+
   // progresso de uma seção: 0 quando o topo encosta no topo da tela, 1 quando o fim encosta no fim
   const progressOf = (sec) => {
     const r = sec.getBoundingClientRect();
