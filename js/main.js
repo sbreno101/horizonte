@@ -162,22 +162,45 @@
   const sections = navLinks.map((a) => $(a.getAttribute('href')));
 
   /* ---------- laço ---------- */
-  let last = performance.now(), time = 0, ema = 16, lastTune = 0, good = 0, lastDrop = -1e9, prevNow = 0;
+  const start = performance.now();
+  let last = start, time = 0;
   const P = { exposure: 1.0, bloom: 0.24, radius: 0.28, threshold: 0.85, grain: 0.02 };
+
+  // resolução dinâmica: mede o tempo de quadro em janelas de 0,5 s. Para reduzir usa a mediana
+  // (ignora engasgos isolados, como a compilação de um shader) e reduz de uma vez na proporção
+  // necessária, já que o custo cai com o quadrado da escala. Um quadro acima de 700 ms, ou dois
+  // seguidos acima de 150 ms, bastam para agir na hora (risco de a placa de vídeo reiniciar).
+  // Para subir usa a média: só com folga real por 4 s seguidos.
+  const tune = { t0: start, dts: [], good: 0, lastDrop: -1e9 };
+  const median = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+  const autoScale = (now, frameMs) => {
+    if (now - start < 1000) { tune.t0 = now; tune.dts.length = 0; return; } // ignora o 1º segundo
+    const d = tune.dts;
+    d.push(frameMs);
+    const n = d.length;
+    const slowPair = n >= 2 && Math.min(d[n - 1], d[n - 2]) > 150;
+    const verySlow = frameMs > 700 || slowPair;
+    if (!verySlow && (now - tune.t0 < 500 || n < 3)) return;
+    const ms = frameMs > 700 ? frameMs : slowPair ? Math.min(d[n - 1], d[n - 2]) : median(d);
+    const avg = mean(d);
+    tune.t0 = now; d.length = 0;
+    if (ms > 23 && scale > Q.minScale) {
+      scale = Math.max(Q.minScale, Math.min(scale - 0.05, scale * Math.sqrt(16.7 / ms)));
+      tune.lastDrop = now; tune.good = 0; applySize();
+    } else if (avg < 17.6 && scale < Q.maxScale && now - tune.lastDrop > 12000) {
+      if (++tune.good >= 8) { scale = Math.min(Q.maxScale, scale + 0.05); tune.good = 0; applySize(); }
+    } else tune.good = 0;
+  };
+
   const frame = (now) => {
     requestAnimationFrame(frame);
-    if (document.hidden && !H.forceRender) { last = now; return; }
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    // aba escondida: não mede (o tempo parado não é lentidão)
+    if (document.hidden && !H.forceRender) { last = now; tune.t0 = now; tune.dts.length = 0; return; }
+    const frameMs = now - last;
+    const dt = Math.min(0.05, frameMs / 1000); last = now; time += dt;
     H.U.uTime.value = time;
-
-    // resolução dinâmica: protege a fluidez
-    ema += ((now - (prevNow || now)) - ema) * 0.05; prevNow = now;
-    if (now - lastTune > 1500 && time > 3) {
-      lastTune = now;
-      if (ema > 23 && scale > Q.minScale) { scale = Math.max(Q.minScale, scale - 0.08); lastDrop = now; good = 0; applySize(); }
-      else if (ema < 17.6 && scale < Q.maxScale && now - lastDrop > 12000) { if (++good >= 3) { scale = Math.min(Q.maxScale, scale + 0.05); good = 0; applySize(); } }
-      else good = 0;
-    }
+    autoScale(now, frameMs);
 
     post.begin();
     for (const o of views) {
