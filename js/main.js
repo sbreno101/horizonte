@@ -8,52 +8,33 @@
   const setP = async (p) => { if (bar) bar.style.transform = `scaleX(${p})`; await H.frame(); };
 
   /* ---------- renderer ---------- */
+  // WebGL 2 é obrigatório para as cenas. Sem ele (navegador antigo, aceleração de hardware
+  // desligada, driver bloqueado) o ensaio continua legível: textos, legendas e menu funcionam,
+  // e um aviso explica por que as cenas 3D não aparecem.
   const canvas = $('#gl');
-  let renderer;
-  try {
-    renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false });
-    if (!renderer.capabilities.isWebGL2) throw new Error('webgl2');
-  } catch (e) {
-    root.classList.add('no-webgl', 'is-loaded');
-    return;
+  const hasWebGL2 = (() => {
+    try {
+      const ctx = document.createElement('canvas').getContext('webgl2');
+      ctx?.getExtension('WEBGL_lose_context')?.loseContext(); // só um teste: libera na hora
+      return !!ctx;
+    } catch (e) { return false; }
+  })();
+  let renderer = null;
+  if (hasWebGL2) {
+    try {
+      renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false });
+      if (!renderer.capabilities.isWebGL2) { renderer.dispose(); renderer = null; }
+    } catch (e) { renderer = null; }
   }
-  renderer.autoClear = false;
-  renderer.outputColorSpace = T.LinearSRGBColorSpace;
-
-  const coarse = matchMedia('(pointer: coarse)').matches;
-  const mobile = coarse || Math.min(innerWidth, innerHeight) < 620;
-  H.U.uNoise.value = H.makeNoiseTexture(64);
-  // nível de qualidade medido na placa de vídeo (ver quality.js)
-  const Q = (H.Q = H.quality(renderer, mobile, H.U.uNoise.value));
-  root.dataset.quality = Q.tier;
-
-  await setP(0.08);
-  const post = new H.Post(renderer);
-
-  /* ---------- vistas ---------- */
-  const factories = {
-    genesis: () => new H.Genesis(Q),
-    galaxy: () => new H.GalaxyView(Q),
-    spiral: () => new H.MorphView(Q, 'spiral'),
-    elliptical: () => new H.MorphView(Q, 'elliptical'),
-    irregular: () => new H.MorphView(Q, 'irregular'),
-    collision: () => new H.Collision(Q),
-    blackhole: () => new H.BlackHole(Q),
-    sky: () => new H.SkyView(Q),
-    scale: () => new H.ScaleView(Q),
-  };
-  const views = [];
-  const els = $$('[data-view]');
-  for (let i = 0; i < els.length; i++) {
-    const el = els[i];
-    views.push({ el, name: el.dataset.view, v: factories[el.dataset.view](), sec: el.closest('[data-track]') || el.closest('section'), p: 0, w: 0, h: 0, seq: !!el.closest('.seq') });
-    await setP(0.12 + (i / els.length) * 0.6);
-  }
+  const gl = !!renderer;
+  if (!gl) root.classList.add('no-webgl');
 
   /* ---------- tamanho ---------- */
-  let W = innerWidth, Hh = innerHeight, dpr = 1, scale = Q.scale;
+  const views = [];
+  let Q = null, post = null, W = innerWidth, Hh = innerHeight, dpr = 1, scale = 1;
   const applySize = () => {
     W = innerWidth; Hh = innerHeight;
+    if (!gl) return;
     dpr = Math.min(devicePixelRatio || 1, Q.maxDpr);
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, Hh, false);
@@ -62,23 +43,8 @@
     post.setSize(W, Hh, dpr, Math.min(scale, cap));
     views.forEach((o) => { o.w = 0; });
   };
-  applySize();
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(applySize, 120); });
-
-  // perda do contexto WebGL (placa de vídeo reiniciada, driver atualizado, notebook trocando de GPU):
-  // o three.js pausa o desenho e recria tudo quando o navegador restaura o contexto. Se ele não
-  // voltar em alguns segundos, a página mostra a versão sem 3D em vez de ficar preta e parada.
-  let lostTimer = 0;
-  canvas.addEventListener('webglcontextlost', () => {
-    clearTimeout(lostTimer);
-    lostTimer = setTimeout(() => root.classList.add('no-webgl'), 4000);
-  });
-  canvas.addEventListener('webglcontextrestored', () => {
-    clearTimeout(lostTimer);
-    root.classList.remove('no-webgl');
-    applySize();
-  });
 
   // progresso de uma seção: 0 quando o topo encosta no topo da tela, 1 quando o fim encosta no fim
   const progressOf = (sec) => {
@@ -95,19 +61,69 @@
     post.view(o.v, rect, Hh);
   };
 
-  /* ---------- aquecimento ---------- */
-  // prepara uma cena por vez numa área de 16×16 px: o suficiente para compilar os shaders
-  // e enviar os dados à GPU. Desenhar as 9 cenas em tela cheia aqui congelava PCs fracos
-  // antes mesmo de o site aparecer.
-  const tiny = { left: 0, top: Hh - 16, width: 16, height: 16, bottom: Hh };
-  post.begin();
-  for (let i = 0; i < views.length; i++) {
-    const o = views[i];
-    o.p = 0.5;
-    drawView(o, tiny, 0, 0.016);
-    await setP(0.75 + (i / views.length) * 0.25);
+  if (gl) {
+    renderer.autoClear = false;
+    renderer.outputColorSpace = T.LinearSRGBColorSpace;
+
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const mobile = coarse || Math.min(innerWidth, innerHeight) < 620;
+    H.U.uNoise.value = H.makeNoiseTexture(64);
+    // nível de qualidade medido na placa de vídeo (ver quality.js)
+    Q = H.Q = H.quality(renderer, mobile, H.U.uNoise.value);
+    root.dataset.quality = Q.tier;
+    scale = Q.scale;
+
+    await setP(0.08);
+    post = new H.Post(renderer);
+
+    /* ---------- vistas ---------- */
+    const factories = {
+      genesis: () => new H.Genesis(Q),
+      galaxy: () => new H.GalaxyView(Q),
+      spiral: () => new H.MorphView(Q, 'spiral'),
+      elliptical: () => new H.MorphView(Q, 'elliptical'),
+      irregular: () => new H.MorphView(Q, 'irregular'),
+      collision: () => new H.Collision(Q),
+      blackhole: () => new H.BlackHole(Q),
+      sky: () => new H.SkyView(Q),
+      scale: () => new H.ScaleView(Q),
+    };
+    const els = $$('[data-view]');
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      views.push({ el, name: el.dataset.view, v: factories[el.dataset.view](), sec: el.closest('[data-track]') || el.closest('section'), p: 0, w: 0, h: 0, seq: !!el.closest('.seq') });
+      await setP(0.12 + (i / els.length) * 0.6);
+    }
+    applySize();
+
+    // perda do contexto WebGL (placa de vídeo reiniciada, driver atualizado, notebook trocando de GPU):
+    // o three.js pausa o desenho e recria tudo quando o navegador restaura o contexto. Se ele não
+    // voltar em alguns segundos, a página mostra a versão sem 3D em vez de ficar preta e parada.
+    let lostTimer = 0;
+    canvas.addEventListener('webglcontextlost', () => {
+      clearTimeout(lostTimer);
+      lostTimer = setTimeout(() => root.classList.add('no-webgl'), 4000);
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      clearTimeout(lostTimer);
+      root.classList.remove('no-webgl');
+      applySize();
+    });
+
+    /* ---------- aquecimento ---------- */
+    // prepara uma cena por vez numa área de 16×16 px: o suficiente para compilar os shaders
+    // e enviar os dados à GPU. Desenhar as 9 cenas em tela cheia aqui congelava PCs fracos
+    // antes mesmo de o site aparecer.
+    const tiny = { left: 0, top: Hh - 16, width: 16, height: 16, bottom: Hh };
+    post.begin();
+    for (let i = 0; i < views.length; i++) {
+      const o = views[i];
+      o.p = 0.5;
+      drawView(o, tiny, 0, 0.016);
+      await setP(0.75 + (i / views.length) * 0.25);
+    }
+    views.forEach((o) => { o.p = progressOf(o.sec); });
   }
-  views.forEach((o) => { o.p = progressOf(o.sec); });
   root.classList.add('is-loaded');
 
   /* ---------- legendas das sequências ---------- */
@@ -158,6 +174,7 @@
     root.classList.remove('menu-open');
     if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = 'Menu'; }
   }));
+  $('.gl-notice button')?.addEventListener('click', (e) => e.currentTarget.parentElement.classList.add('is-closed'));
   const navLinks = $$('.site-nav a');
   const sections = navLinks.map((a) => $(a.getAttribute('href')));
 
@@ -200,18 +217,20 @@
     const frameMs = now - last;
     const dt = Math.min(0.05, frameMs / 1000); last = now; time += dt;
     H.U.uTime.value = time;
-    autoScale(now, frameMs);
 
-    post.begin();
-    for (const o of views) {
-      const rect = o.el.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= Hh || rect.width < 2) continue;
-      const target = progressOf(o.sec);
-      o.p = o.seq && !H.noDamp ? H.damp(o.p, target, 3.2, dt) : target;
-      if (Math.abs(o.p - target) < 1e-4) o.p = target;
-      drawView(o, rect, time, dt);
+    if (gl) {
+      autoScale(now, frameMs);
+      post.begin();
+      for (const o of views) {
+        const rect = o.el.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= Hh || rect.width < 2) continue;
+        const target = progressOf(o.sec);
+        o.p = o.seq && !H.noDamp ? H.damp(o.p, target, 3.2, dt) : target;
+        if (Math.abs(o.p - target) < 1e-4) o.p = target;
+        drawView(o, rect, time, dt);
+      }
+      post.end(P, dt);
     }
-    post.end(P, dt);
 
     for (const s of seqs) {
       const r = s.sec.getBoundingClientRect();
