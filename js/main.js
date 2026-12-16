@@ -165,15 +165,25 @@
   /* ---------- cabeçalho e menu ---------- */
   const header = $('.site-header');
   const menuBtn = $('.menu-btn');
-  menuBtn?.addEventListener('click', () => {
-    const open = root.classList.toggle('menu-open');
+  // com o menu aberto, o conteúdo atrás dele fica inerte: o Tab passa só pelo cabeçalho e pelos
+  // links do menu, e leitores de tela não leem o que está coberto
+  const behindMenu = $$('main, .site-footer, .gl-notice');
+  const isMenuOpen = () => root.classList.contains('menu-open');
+  const setMenu = (open) => {
+    root.classList.toggle('menu-open', open);
     menuBtn.setAttribute('aria-expanded', open);
     menuBtn.textContent = open ? 'Fechar' : 'Menu';
+    behindMenu.forEach((el) => { el.inert = open; });
+  };
+  menuBtn.addEventListener('click', () => setMenu(!isMenuOpen()));
+  $$('.menu-overlay a, a.wordmark').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !isMenuOpen()) return;
+    setMenu(false);
+    menuBtn.focus(); // devolve o foco a quem abriu o menu
   });
-  $$('.menu-overlay a').forEach((a) => a.addEventListener('click', () => {
-    root.classList.remove('menu-open');
-    if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = 'Menu'; }
-  }));
+  // acima de 900 px o botão some (ver style.css): fecha para o menu não ficar preso na tela
+  matchMedia('(max-width: 900px)').addEventListener('change', (e) => { if (!e.matches) setMenu(false); });
   $('.gl-notice button')?.addEventListener('click', (e) => e.currentTarget.parentElement.classList.add('is-closed'));
   const navLinks = $$('.site-nav a');
   const sections = navLinks.map((a) => $(a.getAttribute('href')));
