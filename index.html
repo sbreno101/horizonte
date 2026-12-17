@@ -70,7 +70,7 @@
     <!-- 01 · Origem: a vida de uma estrela, controlada pela rolagem -->
     <section id="origem" class="seq seq-genesis" data-track>
       <div class="sticky">
-        <div class="view view-full" data-view="genesis"></div>
+        <div class="view view-full" data-view="genesis" role="img" aria-label="Animação da vida de uma estrela: uma nuvem escura de gás se acende numa estrela, que incha até virar uma supergigante vermelha, explode em supernova e deixa um buraco negro. No fim, a câmera se afasta até revelar uma galáxia inteira."></div>
         <div class="seq-shade"></div>
 
         <div class="cap cap-hero" data-a="-1" data-b="0.075">
@@ -124,7 +124,7 @@
       <div class="split-media">
         <div class="sticky">
           <figure class="frame">
-            <div class="view" data-view="galaxy"></div>
+            <div class="view" data-view="galaxy" role="img" aria-label="Galáxia espiral azulada, com dois braços e núcleo claro, girando devagar. A câmera passa da vista de frente para a vista de perfil."></div>
             <figcaption>Galáxia espiral simulada com 170 mil estrelas — de frente e de perfil.</figcaption>
           </figure>
         </div>
@@ -154,15 +154,15 @@
       </header>
       <div class="morph-grid">
         <figure class="morph-item reveal">
-          <div class="view view-square" data-view="spiral"></div>
+          <div class="view view-square" data-view="spiral" role="img" aria-label="Galáxia espiral inclinada, com braços azulados em volta de um núcleo claro."></div>
           <figcaption><h3>Espiral</h3><p>Discos jovens, ricos em gás, onde ainda nascem estrelas.</p></figcaption>
         </figure>
         <figure class="morph-item reveal">
-          <div class="view view-square" data-view="elliptical"></div>
+          <div class="view view-square" data-view="elliptical" role="img" aria-label="Galáxia elíptica: uma nuvem oval e dourada de estrelas, mais brilhante no centro e sem braços."></div>
           <figcaption><h3>Elíptica</h3><p>Esferas de estrelas antigas e douradas, muitas vezes nascidas de fusões.</p></figcaption>
         </figure>
         <figure class="morph-item reveal">
-          <div class="view view-square" data-view="irregular"></div>
+          <div class="view view-square" data-view="irregular" role="img" aria-label="Galáxia irregular: uma mancha azulada de estrelas, sem braços nem forma definida."></div>
           <figcaption><h3>Irregular</h3><p>Sem forma definida, moldadas por encontros com vizinhas maiores.</p></figcaption>
         </figure>
       </div>
@@ -171,7 +171,7 @@
     <!-- 03 · Colisões -->
     <section id="colisoes" class="seq seq-collision" data-track>
       <div class="sticky">
-        <div class="view view-full" data-view="collision"></div>
+        <div class="view view-full" data-view="collision" role="img" aria-label="Simulação de duas galáxias em colisão: elas se atravessam, a gravidade arranca longas caudas de estrelas e as duas acabam se fundindo numa só."></div>
         <div class="seq-shade"></div>
         <div class="cap cap-intro" data-a="-1" data-b="0.3">
           <p class="eyebrow">03 — Colisões</p>
@@ -190,7 +190,7 @@
     <!-- 04 · Buracos negros -->
     <section id="buracos-negros" class="seq seq-bh" data-track>
       <div class="sticky">
-        <div class="view view-full" data-view="blackhole"></div>
+        <div class="view view-full" data-view="blackhole" role="img" aria-label="Buraco negro: uma sombra redonda e escura cercada por um disco de gás alaranjado, mais brilhante de um lado. A luz do disco se curva por cima e por baixo da sombra."></div>
         <div class="seq-shade"></div>
         <div class="cap cap-intro" data-a="-1" data-b="0.26">
           <p class="eyebrow">04 — Buracos negros</p>
@@ -215,7 +215,7 @@
     <!-- 05 · Escala: uma viagem para fora, do Sol ao limite do observável -->
     <section id="escala" class="seq seq-scale" data-track>
       <div class="sticky">
-        <div class="view view-full" data-view="scale"></div>
+        <div class="view view-full" data-view="scale" role="img" aria-label="Viagem para longe do Sol: ele encolhe até virar um ponto entre as estrelas, a galáxia de Andrômeda surge e se afasta, e restam galáxias distantes no escuro."></div>
         <div class="seq-shade"></div>
         <div class="cap cap-center" data-a="-1" data-b="0.13">
           <p class="eyebrow">05 — Escala</p>
@@ -252,7 +252,7 @@
     <!-- Encerramento -->
     <section id="fim" class="seq seq-end" data-track>
       <div class="sticky">
-        <div class="view view-full" data-view="sky"></div>
+        <div class="view view-full" data-view="sky" role="img" aria-label="Céu profundo com várias galáxias girando devagar. De vez em quando, uma supernova distante brilha e se apaga."></div>
         <div class="seq-shade"></div>
         <div class="cap cap-end" data-a="0.52" data-b="9">
           <p class="eyebrow">Epílogo</p>
@@ -266,7 +266,7 @@
   <footer class="site-footer">
     <span class="wordmark">Horizonte</span>
     <span>Ensaio visual · 2026</span>
-    <span>Renderizado em tempo real com WebGL · versão 15</span>
+    <span>Renderizado em tempo real com WebGL · versão 16</span>
   </footer>
 
   <noscript><p class="noscript">Este ensaio precisa de JavaScript e WebGL 2.</p></noscript>
@@ -284,7 +284,7 @@
     H.UnrealBloomPass = UnrealBloomPass;
     H.FullScreenQuad = FullScreenQuad;
     // versão dos arquivos: aumente este número a cada atualização publicada
-    const V = '15';
+    const V = '16';
     const files = ['util', 'quality', 'galaxy', 'post', 'ch-genesis', 'views', 'ch-collision', 'ch-blackhole', 'main'];
     for (const f of files) {
       await new Promise((res, rej) => {

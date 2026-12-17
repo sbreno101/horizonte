@@ -27,7 +27,12 @@
     } catch (e) { renderer = null; }
   }
   const gl = !!renderer;
-  if (!gl) root.classList.add('no-webgl');
+  // versão sem 3D: sem imagem na tela, as descrições das cenas também saem dos leitores de tela
+  const setNo3D = (off) => {
+    root.classList.toggle('no-webgl', off);
+    $$('[data-view]').forEach((el) => el.setAttribute('aria-hidden', off));
+  };
+  if (!gl) setNo3D(true);
 
   /* ---------- tamanho ---------- */
   const views = [];
@@ -102,11 +107,11 @@
     let lostTimer = 0;
     canvas.addEventListener('webglcontextlost', () => {
       clearTimeout(lostTimer);
-      lostTimer = setTimeout(() => root.classList.add('no-webgl'), 4000);
+      lostTimer = setTimeout(() => setNo3D(true), 4000);
     });
     canvas.addEventListener('webglcontextrestored', () => {
       clearTimeout(lostTimer);
-      root.classList.remove('no-webgl');
+      setNo3D(false);
       applySize();
     });
 
