@@ -264,6 +264,8 @@ main, .site-footer { position: relative; z-index: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal, [data-split] .w > span, .cap, .cap > * { transition-duration: 0.01s !important; transform: none !important; }
+  .reveal, [data-split] .w > span, .cap, .cap > * { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+  /* .cap fica de fora: em várias legendas o transform também centraliza o texto */
+  .reveal, [data-split] .w > span, .cap > * { transform: none !important; }
   .scroll-cue i { animation: none; }
 }

@@ -196,6 +196,9 @@
   /* ---------- laço ---------- */
   const start = performance.now();
   let last = start, time = 0;
+  // "reduzir movimento" ligado no sistema: o relógio das cenas para, então nada se mexe sozinho
+  // (giro, deriva, cintilação). A rolagem continua conduzindo a história, mas sem inércia.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const P = { exposure: 1.0, bloom: 0.24, radius: 0.28, threshold: 0.85, grain: 0.02 };
 
   // resolução dinâmica: mede o tempo de quadro em janelas de 0,5 s. Para reduzir usa a mediana
@@ -230,7 +233,8 @@
     // aba escondida: não mede (o tempo parado não é lentidão)
     if (document.hidden && !H.forceRender) { last = now; tune.t0 = now; tune.dts.length = 0; return; }
     const frameMs = now - last;
-    const dt = Math.min(0.05, frameMs / 1000); last = now; time += dt;
+    const dt = Math.min(0.05, frameMs / 1000); last = now;
+    if (!calm.matches) time += dt;
     H.U.uTime.value = time;
 
     if (gl) {
@@ -240,7 +244,7 @@
         const rect = o.el.getBoundingClientRect();
         if (rect.bottom <= 0 || rect.top >= Hh || rect.width < 2) continue;
         const target = progressOf(o.sec);
-        o.p = o.seq && !H.noDamp ? H.damp(o.p, target, 3.2, dt) : target;
+        o.p = o.seq && !H.noDamp && !calm.matches ? H.damp(o.p, target, 3.2, dt) : target;
         if (Math.abs(o.p - target) < 1e-4) o.p = target;
         drawView(o, rect, time, dt);
       }
@@ -260,7 +264,7 @@
         }
         if (c.on) for (const n of c.counters) {
           if (n.done) continue;
-          const k = Math.min(1, (now - n.t0) / 1900);
+          const k = calm.matches ? 1 : Math.min(1, (now - n.t0) / 1900);
           const v = n.to * (1 - Math.pow(1 - k, 4));
           n.el.textContent = v.toLocaleString('pt-BR', { minimumFractionDigits: n.dec, maximumFractionDigits: n.dec });
           if (k >= 1) n.done = true;
