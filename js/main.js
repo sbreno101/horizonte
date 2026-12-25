@@ -74,7 +74,7 @@
     const mobile = coarse || Math.min(innerWidth, innerHeight) < 620;
     H.U.uNoise.value = H.makeNoiseTexture(64);
     // nível de qualidade medido na placa de vídeo (ver quality.js)
-    Q = H.Q = H.quality(renderer, mobile, H.U.uNoise.value);
+    Q = H.quality(renderer, mobile, H.U.uNoise.value);
     root.dataset.quality = Q.tier;
     scale = Q.scale;
 
@@ -228,10 +228,16 @@
     } else tune.good = 0;
   };
 
+  // ferramentas de desenvolvimento, só com ?debug no endereço. No console, em H.debug:
+  // noDamp = true desliga a inércia da rolagem, forceRender = true desenha mesmo com a aba
+  // escondida, go(y) rola até y e tick() desenha um quadro na hora
+  const debug = new URLSearchParams(location.search).has('debug')
+    ? (H.debug = { views, post, quality: Q, noDamp: false, forceRender: false, go: (y) => scrollTo(0, y), tick: () => frame(performance.now()) })
+    : null;
+
   const frame = (now) => {
-    requestAnimationFrame(frame);
     // aba escondida: não mede (o tempo parado não é lentidão)
-    if (document.hidden && !H.forceRender) { last = now; tune.t0 = now; tune.dts.length = 0; return; }
+    if (document.hidden && !debug?.forceRender) { last = now; tune.t0 = now; tune.dts.length = 0; return; }
     const frameMs = now - last;
     const dt = Math.min(0.05, frameMs / 1000); last = now;
     if (!calm.matches) time += dt;
@@ -244,7 +250,7 @@
         const rect = o.el.getBoundingClientRect();
         if (rect.bottom <= 0 || rect.top >= Hh || rect.width < 2) continue;
         const target = progressOf(o.sec);
-        o.p = o.seq && !H.noDamp && !calm.matches ? H.damp(o.p, target, 3.2, dt) : target;
+        o.p = o.seq && !debug?.noDamp && !calm.matches ? H.damp(o.p, target, 3.2, dt) : target;
         if (Math.abs(o.p - target) < 1e-4) o.p = target;
         drawView(o, rect, time, dt);
       }
@@ -278,7 +284,6 @@
     sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < Hh * 0.5) cur = i; });
     navLinks.forEach((a, i) => a.classList.toggle('is-current', i === cur));
   };
-  requestAnimationFrame(frame);
-
-  H.debug = { views, post, go: (y) => window.scrollTo(0, y), tick: () => frame(performance.now()) };
+  const loop = (now) => { requestAnimationFrame(loop); frame(now); };
+  requestAnimationFrame(loop);
 })();
