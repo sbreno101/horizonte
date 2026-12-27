@@ -1,40 +1,12 @@
-/* HORIZONTE — utilitários compartilhados: matemática, ruído 3D, GLSL comum, estrelas, céu */
+/* HORIZONTE — utilitários compartilhados: caminhos 3D, ruído 3D, GLSL comum, estrelas, céu (contas puras em math.js) */
 (() => {
   const T = THREE;
   const H = (window.H = window.H || {});
 
-  /* ---------- matemática ---------- */
-  H.clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  H.lerp = (a, b, t) => a + (b - a) * t;
-  H.range = (x, a, b) => H.clamp((x - a) / (b - a), 0, 1);
-  H.smooth = (a, b, x) => { const t = H.range(x, a, b); return t * t * (3 - 2 * t); };
-  H.damp = (a, b, lambda, dt) => H.lerp(a, b, 1 - Math.exp(-lambda * dt));
-  H.ease = {
-    inOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
-    out: (t) => 1 - Math.pow(1 - t, 3),
-    in: (t) => t * t * t,
-    sine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
-  };
   // cede o controle sem depender de requestAnimationFrame (que para em abas ocultas)
   const _mc = new MessageChannel(), _q = [];
   _mc.port1.onmessage = () => { const f = _q.shift(); if (f) f(); };
   H.frame = () => new Promise((r) => { _q.push(r); _mc.port2.postMessage(0); });
-
-  // gerador pseudo-aleatório determinístico (mulberry32)
-  H.rng = (seed) => {
-    let s = seed >>> 0;
-    return () => {
-      s = (s + 0x6d2b79f5) | 0;
-      let t = Math.imul(s ^ (s >>> 15), 1 | s);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  };
-  H.gauss = (r) => {
-    let u = 0;
-    while (u === 0) u = r();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
-  };
 
   // Catmull-Rom com tempos-chave: points[i] em times[i]
   H.keyPath = (points, times) => {
@@ -52,12 +24,6 @@
       }
       return out;
     };
-  };
-  H.keyNum = (values, times, easing = H.ease.sine) => (t) => {
-    t = H.clamp(t, times[0], times[times.length - 1]);
-    let i = 0;
-    while (i < times.length - 2 && t > times[i + 1]) i++;
-    return H.lerp(values[i], values[i + 1], easing(H.range(t, times[i], times[i + 1])));
   };
 
   /* ---------- uniforms compartilhados ---------- */

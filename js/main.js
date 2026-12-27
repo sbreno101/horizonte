@@ -51,12 +51,9 @@
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(applySize, 120); });
 
-  // progresso de uma seção: 0 quando o topo encosta no topo da tela, 1 quando o fim encosta no fim
   const progressOf = (sec) => {
     const r = sec.getBoundingClientRect();
-    const span = r.height - Hh;
-    if (span > 10) return H.clamp(-r.top / span, 0, 1);
-    return H.clamp((Hh - r.top) / (Hh + r.height), 0, 1);
+    return H.scrollProgress(r.top, r.height, Hh);
   };
   const drawView = (o, rect, time, dt) => {
     const k = post.k;

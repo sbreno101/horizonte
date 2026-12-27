@@ -138,6 +138,7 @@ Tudo é **JavaScript puro**, sem framework e sem etapa de build. O Three.js é c
 ├── css/
 │   └── style.css       tipografia, layout e responsividade
 ├── js/
+│   ├── math.js         contas puras: suavização, progresso da rolagem, sorteio
 │   ├── util.js         utilitários, ruído 3D, estrelas, câmera
 │   ├── post.js         pós-processamento: HDR, bloom, tone mapping, dithering
 │   ├── galaxy.js       gerador de galáxias (espiral, elíptica, irregular)
