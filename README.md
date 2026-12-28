@@ -140,6 +140,7 @@ Tudo é **JavaScript puro**, sem framework e sem etapa de build. O Three.js é c
 ├── js/
 │   ├── math.js         contas puras: suavização, progresso da rolagem, sorteio
 │   ├── util.js         utilitários, ruído 3D, estrelas, câmera
+│   ├── quality.js      mede a placa de vídeo e escolhe o nível de qualidade
 │   ├── post.js         pós-processamento: HDR, bloom, tone mapping, dithering
 │   ├── galaxy.js       gerador de galáxias (espiral, elíptica, irregular)
 │   ├── ch-genesis.js   01 · vida da estrela (shader principal)
@@ -147,6 +148,7 @@ Tudo é **JavaScript puro**, sem framework e sem etapa de build. O Three.js é c
 │   ├── ch-collision.js 03 · colisão de galáxias (N-corpos)
 │   ├── ch-blackhole.js 04 · buraco negro (geodésicas)
 │   └── main.js         carregamento, rolagem, legendas, laço de render
+├── tests/              testes automáticos das contas e da qualidade
 └── docs/img/           imagens deste README
 ```
 
@@ -163,6 +165,16 @@ python -m http.server 8765
 Depois, abra `http://localhost:8765`.
 
 **Requisitos:** um navegador com WebGL 2 (Chrome, Edge, Firefox ou Safari recentes). Uma placa de vídeo dedicada dá a melhor experiência, mas a qualidade se ajusta sozinha em aparelhos mais modestos.
+
+### Testes
+
+Com o Node 22 ou mais recente:
+
+```bash
+npm test
+```
+
+Os testes conferem as contas que conduzem o site (progresso da rolagem, suavização da câmera, sorteio das estrelas) e a escolha do nível de qualidade. Eles usam o testador que já vem no Node, então também não há nada para instalar.
 
 ---
 
